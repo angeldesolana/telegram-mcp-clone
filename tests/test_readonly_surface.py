@@ -5,7 +5,19 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 TOOLS = ROOT / "telegram_mcp" / "tools"
 
-EXPECTED_TOOL_MODULES = {"__init__.py", "capture.py"}
+EXPECTED_TOOL_MODULES = {
+    "__init__.py",
+    "capture.py",
+    "accounts.py",
+    "chats.py",
+    "contacts.py",
+    "events.py",
+    "folders.py",
+    "groups.py",
+    "media.py",
+    "messages.py",
+    "profile.py",
+}
 EXPECTED_TOOL_NAMES = {
     "health_check",
     "list_folders",
@@ -43,3 +55,12 @@ def test_retained_source_has_no_telegram_mutation_calls():
     )
     for forbidden in BANNED_TELEGRAM_MUTATIONS:
         assert forbidden not in retained_source
+
+
+def test_legacy_tool_modules_are_inert():
+    for path in TOOLS.glob("*.py"):
+        if path.name in {"__init__.py", "capture.py"}:
+            continue
+        source = path.read_text()
+        assert "@mcp.tool" not in source
+        assert "async def " not in source
